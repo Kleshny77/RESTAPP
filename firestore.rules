@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /restaurants/{restaurantId} {
+      allow read: if signedIn();
+
+      match /categories/{categoryId} {
+        allow read: if signedIn();
+
+        match /meals/{mealId} {
+          allow read: if signedIn();
+        }
+      }
+    }
+
+    match /categories/{categoryId} {
+      allow read: if signedIn();
+
+      match /meals/{mealId} {
+        allow read: if signedIn();
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId);
+
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly([
+          'userId', 'restaurantId', 'createdAt', 'status', 'total', 'items'
+        ])
+        && request.resource.data.restaurantId is string
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'new'
+        && request.resource.data.total is int
+        && request.resource.data.total >= 0
+        && request.resource.data.items is list;
+
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'completedAt'])
+        && resource.data.status == 'new'
+        && request.resource.data.status == 'completed'
+        && request.resource.data.completedAt == request.time;
+    }
+  }
+}

@@ -27,3 +27,11 @@ The payment screen completes the coursework flow by writing the order to Firesto
 2. For the demo, create your own test Firebase project and register an iOS app with bundle ID `HSE.RESTAPP`. Replace `RESTAPP/GoogleService-Info.plist` with the test project's configuration and enable email and password sign-in.
 3. Create test documents in Firestore. The app reads the catalog from `restaurants/{restaurantId}/categories/{categoryId}/meals/{mealId}`. See the [catalog service](RESTAPP/Services/FirebaseService.swift) for the field names and the [order service](RESTAPP/Services/OrderService.swift) for order placement. Order access follows the rules of the test Firebase project.
 4. Run the **RESTAPP** scheme in iPhone Simulator. Check that the test account can see the menu and that a new order appears in its history.
+
+## Firestore access rules
+
+The [Firestore rules](firestore.rules) allow signed-in users to browse the catalog and restrict order operations to their owners. Seed the catalog through the Firebase Console or Admin SDK. Use a local demo project to verify the rules with Firestore Emulator. Calculate order totals on the server for real payments.
+
+```bash
+firebase emulators:start --only firestore --project demo-restapp
+```

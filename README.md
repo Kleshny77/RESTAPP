@@ -27,3 +27,11 @@ iOS-клиент для заказа еды. Пользователь выбир
 2. Для демонстрации создай собственный тестовый Firebase-проект и зарегистрируй iOS-приложение с bundle ID `HSE.RESTAPP`. Замени файл `RESTAPP/GoogleService-Info.plist` конфигурацией тестового проекта и включи в нём вход по email и паролю.
 3. Создай в Firestore тестовые документы. Каталог читается из `restaurants/{restaurantId}/categories/{categoryId}/meals/{mealId}`. Поля видны в [сервисе каталога](RESTAPP/Services/FirebaseService.swift), а оформление заказов — в [сервисе заказов](RESTAPP/Services/OrderService.swift). Для заказов используются правила доступа тестового Firebase-проекта.
 4. Запусти схему **RESTAPP** на iPhone Simulator. Убедись, что тестовый аккаунт видит меню и новый заказ появляется в истории.
+
+## Правила доступа Firestore
+
+[Правила](firestore.rules) дают авторизованным пользователям доступ к каталогу и ограничивают операции с заказами их владельцами. Добавляйте каталог через Firebase Console или Admin SDK. Для проверки запустите Firestore Emulator в локальном демопроекте. Для реальных оплат итог заказа следует рассчитывать на сервере.
+
+```bash
+firebase emulators:start --only firestore --project demo-restapp
+```
